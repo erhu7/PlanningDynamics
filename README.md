@@ -43,7 +43,7 @@ files under `data/` are also computed when missing.
 | File | Used by |
 |---|---|
 | `decoding_accuracy_*_all_steps.pkl` | Supp. Fig. 7 |
-| `nature_revisions/value_regression_results_300v300.pkl` | Supp. Fig. 8 |
+| `nature_revisions/value_regression_results.pkl` | Supp. Fig. 8 |
 | `data/covert_state_cache/` (~0.5 GB, a few minutes per session) | Fig. 5b, c |
 | `data/results/conditional_value.pkl` | Fig. 5d, Supp. Fig. 13 |
 | `data/results/covert_value_decoding.pkl` | Fig. 5g, Supp. Fig. 15 |
