@@ -9,4 +9,7 @@ def interpolate_colors(color1, color2, num_colors):
     colors = [cmap(i) for i in range(num_colors)]
     return colors
 
+choice_colors = interpolate_colors(color2="#ff0000", color1="#ff75ac", num_colors=4)
+plan_colors = interpolate_colors(color2="#0073ff", color1="#69d9ff", num_colors=4)
+
 

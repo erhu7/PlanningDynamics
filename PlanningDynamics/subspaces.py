@@ -49,6 +49,7 @@ def fit_PCA(cond_avg, n_components, bin_size, step_size):
     PCs = PCs.reshape(n_cond, n_bins, n_components)
     return model, PCs, X, (n_cond, n_bins, n_components)
 
+
 def projected_response(X, model):
     scaled_X = model["scaler"].transform(X)
     projected_X = model["pca"].transform(scaled_X)

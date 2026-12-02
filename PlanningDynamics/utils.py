@@ -4,6 +4,11 @@ from pathlib import Path
 from tqdm import tqdm
 import torch
 import collections
+import os
+
+# Directory holding the NWB data (data/bart/, data/london/) and data/covert_states_dict.pkl.
+# Defaults to data/ inside the repository; set the environment variable HUWALLIS_DATA_DIR to use another location.
+DATA_DIR = Path(os.environ.get("HUWALLIS_DATA_DIR", Path(__file__).resolve().parents[1] / "data"))
 
 def zscore(x, axis=0):
     """Standardise x to zero mean and unit variance along `axis`."""
@@ -104,8 +109,7 @@ def get_filenames():
     get_dir_files = lambda directory: sorted([str(f.resolve()) for f in Path(directory).iterdir() if f.is_file()])
     filename_dict = {}
     for sbj in ["bart", "london"]:
-        dir = "data/" + sbj + "/"
-        filename_dict[sbj] = get_dir_files(dir)
+        filename_dict[sbj] = get_dir_files(DATA_DIR / sbj)
     return filename_dict
 
 def get_ofc_fnames():

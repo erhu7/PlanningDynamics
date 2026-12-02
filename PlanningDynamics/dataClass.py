@@ -154,6 +154,7 @@ class nwbWrapper:
         self.choice_df
         fix_on = np.zeros(self.choice_df.shape[0]) - 100
         fix_off = np.zeros(self.choice_df.shape[0]) - 100
+        v_saccade = np.zeros(self.choice_df.shape[0])
         for trial in self.fixation_df.trial.unique():
 
             fixes = self.fixation_df[self.fixation_df.trial == trial]
@@ -163,10 +164,10 @@ class nwbWrapper:
                 step_dur = (step.t_on, step.t_on+300)
                 fixes_for_step = np.where(fixes.apply(lambda x: utils.check_overlap(step_dur, (x.t_on, x.t_off)), axis=1).values)[0]
                 step_idx = np.where((self.choice_df.trial == trial) & (self.choice_df.step == step.step))[0][0]
-
+                
                 if len(fixes_for_step) == 1:
                     row = fixes.iloc[fixes_for_step]
-                    
+                    v_saccade[step_idx] = fixes.v_saccade.iloc[int(fixes_for_step[0])]
                     fix_on[step_idx] = int(row.t_on.values)
                     fix_off[step_idx] = int(row.t_off.values)
                     
@@ -175,25 +176,30 @@ class nwbWrapper:
                     
                     if n_unique(fixes.iloc[fixes_for_step].fix_node.values) == 1:
                         # Same node
+                        v_saccade[step_idx] = fixes.v_saccade.iloc[int(fixes_for_step[0])]
                         fix_on[step_idx] = int(fixes.iloc[fixes_for_step].t_on.values[0])
                         fix_off[step_idx] = int(fixes.iloc[fixes_for_step].t_off.values[1])
                     else:
                         # Different nodes
                         node = step.node
                         fix_to_keep = fixes_for_step[np.where(fixes.iloc[fixes_for_step].fix_node.values == node)[0]]
+                        v_saccade[step_idx] = fixes.v_saccade.iloc[int(fix_to_keep)]
                         fix_on[step_idx] = int(fixes.iloc[fix_to_keep].t_on.values)
                         fix_off[step_idx] = int(fixes.iloc[fix_to_keep].t_off.values)
                 else:
+                    v_saccade[step_idx] = np.nan
                     fix_on[step_idx] = int(step.t_on)
                     fix_off[step_idx] = int(step.t_on) + 300
                     
         self.choice_df["fix_on"] = fix_on.astype(int)
         self.choice_df["fix_off"] = fix_off.astype(int)
+        self.choice_df["v_saccade"] = v_saccade
         return self.choice_df
 
 
-    def get_plan_spikes(self, type="mean", min_duration = 100, max_duration = 1000, max_step_on = 10, active_prob_threshold = 0.2, window_size=500):
-        assert type in ["mean", "psth"] 
+    def get_plan_spikes(self, type="mean", min_duration = 100, max_duration = 1000, max_step_on = 1, active_prob_threshold = 0.2, window_size=500, exclude_target="node_off"):
+        """exclude_target: drop fixations whose `node_off` (default) or `node_on` is the goal node."""
+        assert type in ["mean", "psth"] and exclude_target in ["node_off", "node_on"]
         
         fix_values = []
         fix_spikes = []
@@ -206,7 +212,7 @@ class nwbWrapper:
                         (fix_df.duration >= min_duration) & (fix_df.duration <= max_duration) & # only include fixations of a certain duration
                         (fix_df.active_prob < active_prob_threshold) & # only include fixations with low active prob (i.e. not overlapping with a choice event)
                         (fix_df.trialerror == 0) & # only trials that were completed
-                        (fix_df.node_on != fix_df.target)] # exclude fixations after the target has been reached
+                        (fix_df[exclude_target] != fix_df.target)] # exclude fixations after the target has been reached
         
         for trial in trials:
             

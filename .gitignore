@@ -1,7 +1,7 @@
 # Byte-compiled / cache files
 __pycache__/
 *.py[cod]
-*.so
+*.egg-info/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
@@ -11,27 +11,17 @@ env/
 venv/
 .venv/
 
-# Data/output/logs
-*.txt
-*.log
-*.h5
-*.hdf5
-*.csv
-*.tsv
-*.npy
-*.npz
-*.code-workspace
-*.egg-info/
-*.egg-info
-results/
-output/
-data/
-hpc_results/
-additional_analyses/
+# Raw data (not distributed with the code; see data/README.md)
+*.nwb
+*.pkl
+data/*
+!data/README.md
 
-# OS files
+# Figures written by the notebooks
+supplementary_figures/output/
+*.svg
+
+# OS / editor files
 .DS_Store
 Thumbs.db
-
-# VS Code settings
 .vscode/

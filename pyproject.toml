@@ -7,7 +7,7 @@ name = "PlanningDynamics"
 version = "0.1.0"
 description = "Code for Hu and Wallis (2026)"
 authors = [
-    {name = "Eric Hu", email = "ehu7@berkeley.edu"}
+    {name = "Eric Hu"}
 ]
 readme = "README.md"
 requires-python = ">=3.9"
@@ -22,18 +22,15 @@ dependencies = [
     "networkx>=3.0",
     "pynwb>=2.0",
     "pingouin>=0.5",
+    "statsmodels>=0.14",
+    "matplotlib-venn>=0.11",
+    "cmasher>=1.6",
     "torch>=2.0",
 ]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=7.0.0",
-    "black>=22.0.0",
-    "flake8>=4.0.0",
-]
-
+notebooks = ["jupyter"]
 
 [tool.setuptools.packages.find]
-where = ["/media/eric/partition_1/PlanningDynamics/"]
+where = ["."]
 include = ["PlanningDynamics*"]
-exclude = ["tests*", "docs*"]

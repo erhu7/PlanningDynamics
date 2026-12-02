@@ -1,106 +1,57 @@
-# OFC Planning Dynamics
+# Hu and Wallis (2026)
 
-Code for Hu and Wallis (2026).
-
----
+```
+PlanningDynamics/        analysis package
+figures/                 main figures (fig1.ipynb to fig5.ipynb)
+supplementary_figures/   supplemental figures
+data/                    data (not included)
+```
 
 ## Installation
 
-### Requirements
-
-- Python 3.9 or higher
-- [conda](https://docs.conda.io/en/latest/miniconda.html) (recommended) or a standard Python virtual environment
-
----
-
-### 1. Clone the repository
+Python ≥ 3.9:
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/erhu7/PlanningDynamics.git
 cd PlanningDynamics
+conda create -n HuWallis2026 python=3.9
+conda activate HuWallis2026
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # or the build for your hardware (pytorch.org)
+pip install -e ".[notebooks]"
 ```
 
----
+## Data
 
-### 2. Create and activate a conda environment
-
-```bash
-conda create -n PlanningDynamics python=3.9
-conda activate PlanningDynamics
-```
-
-Or with `venv`:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-```
-
----
-
-### 3. Install PyTorch
-PyTorch should be installed separately before the other packages so that the
-correct build (CPU-only or CUDA) is selected for your hardware.
-
-**CPU only:**
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-```
-
-**CUDA 12.x (GPU):**
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu121
-```
-
-See [pytorch.org/get-started](https://pytorch.org/get-started/locally/) for
-other configurations.
-
----
-
-### 4. Install the package and all dependencies
-
-```bash
-pip install -e .
-```
-
-This installs `PlanningDynamics` in editable mode along with all required
-packages declared in `pyproject.toml`:
-
-- `numpy`
-- `pandas`
-- `scipy`
-- `scikit-learn`
-- `matplotlib`
-- `seaborn`
-- `networkx`
-- `pynwb`
-- `pingouin`
-- `tqdm`
-- `torch`
-
----
-
-### 5. Install Jupyter (for figures)
-
-```bash
-pip install jupyter
-```
-
-Then open any notebook under `figures/`:
-
-```bash
-jupyter notebook figures/fig1.ipynb
-```
-
----
-
-### 6. Data
-To get data, please reach out to wallis@berkeley.edu. Raw NWB files should be placed at:
+The NWB recordings are available from wallis@berkeley.edu. The code reads them from `data/`:
 
 ```
 data/
-  bart/
-  london/
+  bart/, london/                  NWB files for subjects B and L
+  covert_states_dict.pkl          covert planning states (Fig. 5, Supp. Figs. 12–15)
+  covert_state_tables/            per-neuron covert states (Fig. 5b, c)
+  matched_choice_states.csv.gz    matched choice states (Fig. 5d, Supp. Figs. 13, 14e)
+  bootstrapped_posteriors/        decoder posteriors (Fig. 3a, 5a, 5d, 5e)
 ```
 
-The path is configured in `PlanningDynamics/utils.py` (`get_filenames`).
+To use another location, `export HUWALLIS_DATA_DIR=/path/to/data` or `ln -s /path/to/data data`.
+
+### Cached results
+
+Slow analyses are cached (not included). Notebooks load these files and recompute them with `GLOBAL_REFIT = True`;
+files under `data/` are also computed when missing.
+
+| File | Used by |
+|---|---|
+| `decoding_accuracy_*_all_steps.pkl` | Supp. Fig. 7 |
+| `nature_revisions/value_regression_results_300v300.pkl` | Supp. Fig. 8 |
+| `data/covert_state_cache/` (~0.5 GB, a few minutes per session) | Fig. 5b, c |
+| `data/results/conditional_value.pkl` | Fig. 5d, Supp. Fig. 13 |
+| `data/results/covert_value_decoding.pkl` | Fig. 5g, Supp. Fig. 15 |
+| `data/LONO_posteriors/` (only to recompute `covert_state_tables/`; very slow) | Fig. 5b, c |
+
+## Running the notebooks
+
+Run from the repository root. Supplemental notebooks set this themselves; for `figures/`, start Jupyter from the root
+(VS Code: `"jupyter.notebookFileRoot": "${workspaceFolder}"`).
+
+
